@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  affine:
+    image: ghcr.io/toeverything/affine-self-hosted:latest
+    container_name: affine-app
+    restart: unless-stopped
+    ports:
+      - "3010:3010"
+    environment:
+      - DATABASE_URL=postgresql://affine:affine@db:5432/affine
+      - STORAGE_TYPE=local
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - PUBLIC_URL=${PUBLIC_URL}
+    volumes:
+      - affine-storage:/usr/src/app/storage
+    depends_on:
+      - db
+    networks:
+      - affine-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: affine-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=affine
+      - POSTGRES_PASSWORD=affine
+      - POSTGRES_DB=affine
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - affine-network
+
+volumes:
+  affine-storage:
+  postgres-data:
+
+networks:
+  affine-network:
+    driver: bridge
